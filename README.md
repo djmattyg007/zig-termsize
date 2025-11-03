@@ -8,7 +8,7 @@
 
 ---
 
-[![CI](https://github.com/softprops/zig-termsize/actions/workflows/ci.yml/badge.svg)](https://github.com/softprops/zig-termsize/actions/workflows/ci.yml) ![License Info](https://img.shields.io/github/license/softprops/zig-termsize) ![Release](https://img.shields.io/github/v/release/softprops/zig-termsize) ![Zig Support](https://img.shields.io/badge/zig-0.12.0%2F0.13.0-black?logo=zig)
+[![CI](https://github.com/softprops/zig-termsize/actions/workflows/ci.yml/badge.svg)](https://github.com/softprops/zig-termsize/actions/workflows/ci.yml) ![License Info](https://img.shields.io/github/license/softprops/zig-termsize) ![Release](https://img.shields.io/github/v/release/softprops/zig-termsize) ![Zig Support](https://img.shields.io/badge/zig-0.15.1%2F0.15.2-black?logo=zig)
 
 ## 🍬 features
 
@@ -23,14 +23,14 @@ const termsize = @import("termsize");
 pub fn main() !void {
     std.debug.print(
         "{any}",
-        .{termsize.termSize(std.io.getStdOut())},
+        .{termsize.termSize(std.fs.File.stdout())},
     );
 }
 ```
 
 ## 📼 installing
 
-Create a new exec project with `zig init-exe`. Copy the echo handler example above into `src/main.zig`
+Create a new exec project with `zig init`. Copy the echo handler example above into `src/main.zig`
 
 Create a `build.zig.zon` file to declare a dependency
 
@@ -78,9 +78,11 @@ pub fn build(b: *std.Build) void {
 +    }).module("termsize");
     var exe = b.addExecutable(.{
         .name = "your-exe",
-        .root_source_file = .{ .path = "src/main.zig" },
-        .target = target,
-        .optimize = optimize,
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("src/main.zig"),
+            .target = target,
+            .optimize = optimize,
+        }),
     });
 +    // 👇 add the termsize module to executable
 +    exe.root_module.addImport("termsize", termsize);
@@ -94,7 +96,7 @@ pub fn build(b: *std.Build) void {
 Does this look interesting but you're new to zig and feel left out? No problem, zig is young so most us of our new are as well. Here are some resources to help get you up to speed on zig
 
 - [the official zig website](https://ziglang.org/)
-- [zig's one-page language documentation](https://ziglang.org/documentation/0.13.0/)
+- [zig's one-page language documentation](https://ziglang.org/documentation/0.15.2/)
 - [ziglearn](https://ziglearn.org/)
 - [ziglings exercises](https://github.com/ratfactor/ziglings)
 

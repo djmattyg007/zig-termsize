@@ -18,6 +18,8 @@ pub fn build(b: *std.Build) !void {
     // create a module to be used internally.
     const termsize_module = b.createModule(.{
         .root_source_file = b.path("src/main.zig"),
+        .target = target,
+        .optimize = optimize,
     });
 
     // register the module so it can be referenced
@@ -27,9 +29,7 @@ pub fn build(b: *std.Build) !void {
     // Creates a step for unit testing. This only builds the test executable
     // but does not run it.
     const main_tests = b.addTest(.{
-        .root_source_file = b.path("src/main.zig"),
-        .target = target,
-        .optimize = optimize,
+        .root_module = termsize_module,
     });
 
     const run_main_tests = b.addRunArtifact(main_tests);
@@ -69,9 +69,11 @@ pub fn build(b: *std.Build) !void {
 
         var exe = b.addExecutable(.{
             .name = example.name,
-            .root_source_file = b.path(example.src),
-            .target = target,
-            .optimize = optimize,
+            .root_module = b.createModule(.{
+                .root_source_file = b.path(example.src),
+                .target = target,
+                .optimize = optimize,
+            }),
         });
         exe.root_module.addImport("termsize", termsize_module);
 

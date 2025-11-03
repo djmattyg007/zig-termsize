@@ -1,6 +1,5 @@
 const std = @import("std");
 const builtin = @import("builtin");
-const io = std.io;
 const os = std.os;
 
 /// Terminal size dimensions
@@ -11,18 +10,16 @@ pub const TermSize = struct {
     height: u16,
 };
 
-/// supports windows, linux, macos
-///
 /// ## example
 ///
 /// ```zig
 /// const std = @import("std");
-/// const termSize = @import("termSize");
+/// const termSize = @import("termsize");
 ///
 /// fn main() !void {
 ///   std.debug.print(
 ///     "{any}",
-///     termSize.termSize(std.os.getStdOut()),
+///     termSize.termSize(std.fs.File.stdout()),
 ///   );
 /// }
 /// ```
@@ -65,5 +62,5 @@ pub fn termSize(file: std.fs.File) !?TermSize {
 }
 
 test "termSize" {
-    std.debug.print("termsize {any}", .{termSize(std.io.getStdOut())});
+    std.debug.print("termsize {any}", .{termSize(std.fs.File.stdout())});
 }
